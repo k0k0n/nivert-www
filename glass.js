@@ -16,6 +16,9 @@ uniform float uDpr, uTime, uCardR;
 uniform int uMode;
 uniform sampler2D uTex, uBlur;
 uniform vec4 uCard, uPill;   // środek, połówki boków
+uniform vec3 uWipe[48];       // ślad palca: x, y na karcie, siła
+uniform float uCap[16];       // śnieg w kolumnach przy górnej krawędzi
+uniform vec3 uClump[12];      // bryłki w locie: x, y na karcie, widoczność
 
 vec3 chance(vec2 p){ vec3 q=fract(vec3(p.x,p.y,p.x)*vec3(0.1031,0.1030,0.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xxy+q.yzz)*q.zyx); }
 float noise(vec2 p){ vec2 i=floor(p), f=p-i; f=f*f*(3.0-2.0*f);
@@ -89,7 +92,9 @@ vec3 weather(vec2 p, vec3 col){
     float a3=noise((vec2(u.x*0.97-u.y*0.24-uTime*2.5,u.y*2.2+u.x*0.18)+bend)/40.0+63.0);
     float low=smoothstep(-0.1,1.1,local.y/(2.0*uCard.w));
     float bank=smoothstep(0.12,0.92,0.50*a1+0.36*a2+0.14*a3+0.14*low);
-    col=mix(col,vec3(0.80,0.84,0.89),0.85*(0.18+0.66*bank*(0.62+0.38*low)));
+    float ragged=9.0*dp*(noise(local/(11.0*dp))-0.5), gone=0.0;
+    for(int i=0;i<48;i++){ vec3 w=uWipe[i]; gone=max(gone, w.z*(1.0-smoothstep(14.0*dp,30.0*dp,length(local-w.xy)+ragged))); }
+    col=mix(col,vec3(0.80,0.84,0.89),0.85*(0.18+0.66*bank*(0.62+0.38*low))*(1.0-0.94*gone));
   }
   return col;
 }
@@ -107,6 +112,33 @@ vec3 finish(vec3 g, vec2 n, float depth, float lens){
 }
 float shade(vec2 p, vec4 c, float r){ return exp(-max(box(p-vec2(0.,11.0*uDpr),c,r),0.0)/(17.0*uDpr)); }
 
+// Czapa śniegu: ten sam kształt co w Nivert (WeatherTouch.kt). shift = przesunięcie pod cień.
+float capAt(vec2 p, float shift){
+  float dp=uDpr, width=2.0*uCard.z, x=p.x-(uCard.x-uCard.z), y=p.y-(uCard.y-uCard.w)-shift;
+  float from=uCardR*0.22, to=width-from;
+  if(x<from||x>to||y>uCardR+12.0*dp) return 0.0;
+  float at=clamp(x/width*16.0-0.5,0.0,15.0), level=0.0;
+  for(int i=0;i<16;i++) level+=uCap[i]*max(0.0,1.0-abs(at-float(i)));
+  level*=clamp(min(x-from,to-x)/(22.0*dp),0.0,1.0)*0.9*dp;
+  float across=uCardR-min(min(x,width-x),uCardR), edge=uCardR-sqrt(max(uCardR*uCardR-across*across,0.0));
+  float wide=0.5+0.5*sin(x/(19.0*dp)), fine=0.5+0.5*sin(x/(7.3*dp)+2.0);
+  float top=edge-(2.5+3.5*wide+1.5*fine)*level, bottom=edge+(2.0+4.0*(1.0-wide)+2.0*fine*wide)*level;
+  return clamp(y-top+0.5,0.0,1.0)*clamp(bottom-y+0.5,0.0,1.0)*step(0.5,bottom-top);
+}
+vec3 snowCap(vec2 p, vec3 col){
+  if(uMode!=2) return col;
+  float dp=uDpr;
+  col=mix(col,vec3(0.16,0.25,0.42),0.22*capAt(p,2.0*dp));
+  col=mix(col,vec3(1.0),0.95*capAt(p,0.0));
+  for(int i=0;i<12;i++){
+    vec3 c=uClump[i]; if(c.z<=0.0) continue;
+    vec2 at=uCard.xy-uCard.zw+c.xy;
+    col=mix(col,vec3(1.0),c.z*clamp(4.5*dp-length(p-at)+0.5,0.0,1.0));
+    col=mix(col,vec3(1.0),0.8*c.z*clamp(2.5*dp-length(p-at-vec2(4.5,-3.2)*dp)+0.5,0.0,1.0));
+  }
+  return col;
+}
+
 vec3 card(vec2 p){
   float d=box(p,uCard,uCardR);
   vec3 col=sharp(p)*(1.0-0.30*shade(p,uCard,uCardR)*step(0.0,d));
@@ -120,7 +152,7 @@ vec3 card(vec2 p){
     g=weather(p,finish(g,n,depth,lens));
     col=mix(col,g,clamp(0.5-d,0.0,1.0));
   }
-  return col;
+  return snowCap(p,col);
 }
 
 void main(){
@@ -154,7 +186,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ['uRes', 'uOff', 'uSize', 'uDpr', 'uTime', 'uCardR', 'uMode', 'uTex', 'uBlur', 'uCard', 'uPill'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uOff', 'uSize', 'uDpr', 'uTime', 'uCardR', 'uMode', 'uTex', 'uBlur', 'uCard', 'uPill', 'uWipe', 'uCap', 'uClump'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   function texture(unit, img) {
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -164,7 +196,7 @@ void main(){
   }
   function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
 
-  var W = 0, H = 0, dpr = 1, mode = 0, img, touched = false, t0 = 0;
+  var touchedWeather = {}, lastNow = 0, W = 0, H = 0, dpr = 1, mode = 0, img, touched = false, t0 = 0;
   var card = { x: 0, y: 0, tx: 0, ty: 0, w: 0, h: 158, el: cardEl }, pill = { x: 0, y: 0, tx: 0, ty: 0, w: 156, h: 48, el: pillEl };
   var rest = { x: 0, y: 0 };
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -181,20 +213,71 @@ void main(){
     [card, pill].forEach(function (o) { o.el.style.width = o.w + 'px'; o.el.style.height = o.h + 'px'; });
   }
 
+  // Przecieranie i śnieg, z tymi samymi czasami co w Nivert: mgła wraca po 5 s przez 4 s, czapa narasta 12 s.
+  var spots = [], clumps = [], cap = [], now_s = 0, wipeData = new Float32Array(144), capData = new Float32Array(16), clumpData = new Float32Array(36);
+  for (var n = 0; n < 16; n++) cap.push(1);
+  function wipe(a, b) {
+    var count = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12));
+    for (var i = 1; i <= count; i++) spots.push({ x: a[0] + (b[0] - a[0]) * i / count, y: a[1] + (b[1] - a[1]) * i / count, born: now_s });
+    if (spots.length > 48) spots.splice(0, spots.length - 48);
+  }
+  function brush(at) {
+    if (at[1] > 30) return;
+    for (var i = 0; i < 16; i++) {
+      var x = (i + .5) / 16 * card.w;
+      if (Math.abs(x - at[0]) < 30 && cap[i] > .2) { clumps.push({ x: x, born: now_s, drift: (i % 3 - 1) * .3 }); cap[i] = 0; }
+    }
+    if (clumps.length > 12) clumps.splice(0, clumps.length - 12);
+  }
+  function touchWeather(a, b) { if (mode === 3) wipe(a, b); if (mode === 2) brush(b); }
+  function edgeAt(x) { var across = 30 - Math.min(x, card.w - x, 30); return 30 - Math.sqrt(Math.max(900 - across * across, 0)); }
+  function step(dt) {
+    now_s += dt;
+    while (spots.length && now_s - spots[0].born >= 9) spots.shift();
+    while (clumps.length && now_s - clumps[0].born >= .8) clumps.shift();
+    for (var i = 0; i < 16; i++) cap[i] = Math.min(1, cap[i] + dt / 12);
+    wipeData.fill(0); clumpData.fill(0);
+    spots.forEach(function (s, i) { wipeData.set([s.x * dpr, s.y * dpr, clamp((9 - (now_s - s.born)) / 4, 0, 1)], i * 3); });
+    clumps.forEach(function (c, i) {
+      var age = now_s - c.born;
+      clumpData.set([(c.x + c.drift * age * 60) * dpr, (edgeAt(c.x) + 450 * age * age) * dpr, 1 - age / .8], i * 3);
+    });
+    capData.set(cap);
+  }
+  // Zanim ktoś dotknie, karta sama pokazuje, co można zrobić palcem.
+  var showing = null;
+  function show(s) {
+    if (showing === null || calm) return;
+    var k = (s - showing) / 1.3;
+    if (k < 0) return;
+    var at = mode === 3 ? [card.w * (.12 + .76 * k), card.h * (.6 - .25 * Math.sin(k * 3.14))] : [card.w * (.55 + .3 * k), 8];
+    if (k <= 1) { if (show.last) touchWeather(show.last, at); show.last = at; } else { showing = null; show.last = null; }
+  }
+
   // Palec: w bok albo po chwili przytrzymania przeciąga szkło, a szybki ruch w pionie dalej przewija stronę.
   function draggable(o) {
     var el = o.el, id = null, ox = 0, oy = 0, start = null, touch = null;
     function at(e) { var r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    var last = null;
+    function onCard(p) { return [p[0] - (o.x - o.w / 2), p[1] - (o.y - o.h / 2)]; }
+    // Przy śniegu i mgle palec na karcie dotyka pogody, a nie przesuwa szkła.
+    function weathers() { return o === card && mode >= 2; }
     el.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); touched = true; id = e.pointerId; el.setPointerCapture(id);
-      var p = at(e); ox = p[0] - o.x; oy = p[1] - o.y;
+      e.preventDefault(); touched = true; showing = null; id = e.pointerId; el.setPointerCapture(id);
+      var p = at(e); ox = p[0] - o.x; oy = p[1] - o.y; last = onCard(p);
+      if (weathers()) touchWeather(last, last);
     });
-    el.addEventListener('pointermove', function (e) { if (e.pointerId === id) { var p = at(e); fit(o, p[0] - ox, p[1] - oy); } });
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id) return;
+      var p = at(e);
+      if (weathers()) { var here = onCard(p); touchWeather(last, here); last = here; } else fit(o, p[0] - ox, p[1] - oy);
+    });
     function up() { id = null; }
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     if (o !== card) return;
     el.addEventListener('touchstart', function (e) { var t = e.touches[0]; start = { x: t.clientX, y: t.clientY, t: e.timeStamp }; touch = null; }, { passive: true });
     el.addEventListener('touchmove', function (e) {
+      if (weathers()) { e.preventDefault(); return; }
       var t = e.touches[0], dx = Math.abs(t.clientX - start.x), dy = Math.abs(t.clientY - start.y);
       if (!touch && (e.timeStamp - start.t > 180 || dx + dy > 5)) touch = e.timeStamp - start.t > 180 || dx >= dy ? 'drag' : 'scroll';
       if (touch === 'drag') e.preventDefault();
@@ -210,7 +293,8 @@ void main(){
     '<path d="M7 13h10a4 4 0 0 0 .3-8 6 6 0 0 0-11.4 1.3A3.4 3.4 0 0 0 7 13Z"/><path d="M4 17h16M6 21h12"/>'
   ];
   function setMode(m) {
-    mode = m; demo.setAttribute('data-m', m); icon.innerHTML = ICONS[m];
+    mode = m; spots = []; clumps = []; show.last = null; showing = m >= 2 && !touchedWeather[m] ? (now_s + .9) : null; touchedWeather[m] = true;
+    for (var i = 0; i < 16; i++) cap[i] = 1; demo.setAttribute('data-m', m); icon.innerHTML = ICONS[m];
     demo.querySelectorAll('.gseg button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.m === m)); });
   }
   demo.querySelectorAll('.gseg button').forEach(function (b) { b.addEventListener('click', function () { touched = true; setMode(+b.dataset.m); }); });
@@ -226,6 +310,9 @@ void main(){
     if (!t0) t0 = now;
     layout();
     intro((now - t0) / 1000);
+    var dt = Math.min((now - (lastNow || now)) / 1000, .1); lastNow = now;
+    show(now_s + dt); step(dt);
+    gl.uniform3fv(U.uWipe, wipeData); gl.uniform1fv(U.uCap, capData); gl.uniform3fv(U.uClump, clumpData);
     [card, pill].forEach(function (o) { o.x += (o.tx - o.x) * .3; o.y += (o.ty - o.y) * .3; o.el.style.transform = 'translate(' + (o.x - o.w / 2) + 'px,' + (o.y - o.h / 2) + 'px)'; });
     var s = Math.max(cv.width / img.width, cv.height / img.height), iw = img.width * s, ih = img.height * s;
     gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uOff, (cv.width - iw) / 2, (cv.height - ih) / 2); gl.uniform2f(U.uSize, iw, ih);
