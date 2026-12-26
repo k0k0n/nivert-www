@@ -14,3 +14,27 @@
   pl.addEventListener('change', function () { show('pl', true); });
   en.addEventListener('change', function () { show('en', true); });
 })();
+
+// Menu przewija do sekcji, ale nie dopisuje jej nazwy do adresu.
+(function () {
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function go(id, smooth) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
+    el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(a.getAttribute('href').slice(1), true);
+  });
+  // Stary link z dopiskiem: przejdź do sekcji i wyczyść adres.
+  window.addEventListener('load', function () {
+    if (!location.hash) return;
+    go(location.hash.slice(1), false);
+    history.replaceState(null, '', location.pathname + location.search);
+  });
+})();
