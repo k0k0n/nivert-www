@@ -196,6 +196,7 @@ void main(){
   }
   function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
 
+  var redraw = function () {};
   var touchedWeather = {}, lastNow = 0, W = 0, H = 0, dpr = 1, mode = 0, img, touched = false, t0 = 0;
   var card = { x: 0, y: 0, tx: 0, ty: 0, w: 0, h: 158, el: cardEl }, pill = { x: 0, y: 0, tx: 0, ty: 0, w: 156, h: 48, el: pillEl };
   var rest = { x: 0, y: 0 };
@@ -266,11 +267,13 @@ void main(){
       e.preventDefault(); touched = true; showing = null; id = e.pointerId; el.setPointerCapture(id);
       var p = at(e); ox = p[0] - o.x; oy = p[1] - o.y; last = onCard(p);
       if (weathers()) touchWeather(last, last);
+      redraw();
     });
     el.addEventListener('pointermove', function (e) {
       if (e.pointerId !== id) return;
       var p = at(e);
       if (weathers()) { var here = onCard(p); touchWeather(last, here); last = here; } else fit(o, p[0] - ox, p[1] - oy);
+      redraw();
     });
     function up() { id = null; }
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -296,6 +299,7 @@ void main(){
     mode = m; spots = []; clumps = []; show.last = null; showing = m >= 2 && !touchedWeather[m] ? (now_s + .9) : null; touchedWeather[m] = true;
     for (var i = 0; i < 16; i++) cap[i] = 1; demo.setAttribute('data-m', m); icon.innerHTML = ICONS[m];
     demo.querySelectorAll('.gseg button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.m === m)); });
+    redraw();
   }
   demo.querySelectorAll('.gseg button').forEach(function (b) { b.addEventListener('click', function () { touched = true; setMode(+b.dataset.m); }); });
 
@@ -328,10 +332,17 @@ void main(){
     gl.uniform1i(U.uTex, 0); gl.uniform1i(U.uBlur, 1);
     demo.hidden = false; setMode(0);
     var visible = true, raf = 0;
-    function loop(now) { raf = 0; if (!visible || document.hidden) return; frame(now); raf = requestAnimationFrame(loop); }
+    // Przy „ograniczonym ruchu” pętla staje, gdy szkło dojechało na miejsce, a ślady palca i śnieg wróciły.
+    function settled() {
+      return !spots.length && !clumps.length && cap.every(function (c) { return c >= 1; }) &&
+        [card, pill].every(function (o) { return Math.abs(o.tx - o.x) < .5 && Math.abs(o.ty - o.y) < .5; });
+    }
+    function loop(now) { raf = 0; if (!visible || document.hidden) return; frame(now); if (!calm || !settled()) raf = requestAnimationFrame(loop); }
     function run() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; run(); }).observe(stage);
     document.addEventListener('visibilitychange', run);
+    if (window.ResizeObserver) new ResizeObserver(run).observe(stage); else window.addEventListener('resize', run);
+    redraw = run;
     // Po zgubieniu kontekstu graficznego wraca zwykły zrzut ekranu.
     cv.addEventListener('webglcontextlost', function () { demo.hidden = true; visible = false; });
     run();
