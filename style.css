@@ -56,6 +56,17 @@ footer [lang]{display:inline-block;margin-top:8px}
 @keyframes inout{0%{opacity:0;transform:translateY(70px) scale(.94);filter:blur(8px)}22%,88%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0;transform:translateY(-30px) scale(.96);filter:blur(8px)}}
 @media (max-width:820px){.g4,.g3,.g2{grid-column:span 6}.kd,.kl{padding:26px;border-radius:28px}}
 @media (prefers-reduced-motion:reduce){.reveal,.water,.water .wave{animation:none}}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stepc{display:flex;flex-direction:column;background:#f4f4f5;border-radius:28px;padding:28px}
+.stepc h3{margin:0 0 10px;font-size:23px;letter-spacing:-.02em}.stepc .t{margin:0 0 24px;font-size:16px;line-height:1.55;color:#52525b}
+.num{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 0 18px;border-radius:12px;background:#111113;color:#fff;font-weight:700}
+.mock{margin-top:auto;background:#fff;border-radius:18px;padding:16px;font-size:14px;line-height:1.5;box-shadow:0 18px 40px -28px rgba(15,23,42,.45)}.mock p{margin:0 0 6px}
+.mrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:12px 0 0!important}
+.mbtn{padding:8px 16px;border-radius:999px;background:#1456d9;color:#fff;font-weight:600;font-size:13px}.mbtn.quiet{background:none;color:#1456d9}
+.msw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0!important;font-weight:600}
+.sw{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#1456d9}.sw::after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.after{margin:20px auto 0;max-width:640px;text-align:center;font-size:15px;line-height:1.55;color:#52525b}
+@media (max-width:820px){.steps3{grid-template-columns:1fr}}
 .gdemo{position:relative;max-width:400px;margin:0 auto}
 .ghint{color:#a1a1aa;font-size:15px;line-height:1.45;min-height:44px;margin:0 0 10px}
 .gstage{position:relative;aspect-ratio:9/14;border-radius:30px;overflow:hidden;background:#1c3460;box-shadow:0 0 0 1px #ffffff1f,0 30px 80px -20px #3b6fd066;text-align:left}
