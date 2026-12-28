@@ -99,3 +99,10 @@ footer [lang]{display:inline-block;margin-top:8px}
 .gdemo[hidden]{display:none}
 #pobierz .zoom{animation-range:entry 0% entry 100%}
 section:focus{outline:none}
+.scene p.gnote{margin-top:16px;font-size:13px;color:#8b8b94}
+.mseg{margin:24px 0 0}
+.mseg[hidden]{display:none}
+.motion{aspect-ratio:540/1170;width:min(300px,76vw)}
+.motion video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.motion video.on{opacity:1}
+@media (max-width:360px){.mseg button{padding:0 13px}}
