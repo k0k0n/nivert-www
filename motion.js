@@ -4,7 +4,7 @@
   if (!video || !seg) return;
   var buttons = [].slice.call(seg.querySelectorAll('button'));
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var chosen = 'drop', visible = false, asked = !calm;
+  var chosen = 'accordion', visible = false, asked = !calm;
   function run() {
     if (!visible || !asked) { video.pause(); return; }
     var src = 'video/' + chosen + '_' + (document.documentElement.lang === 'pl' ? 'pl' : 'en') + '.mp4';
