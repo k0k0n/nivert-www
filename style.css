@@ -33,14 +33,9 @@ section{scroll-margin-top:40px}
 .root:not(:has(#l-pl:checked)) label[for=l-en],.root:has(#l-pl:checked) label[for=l-pl]{color:#fff}
 footer [lang]{display:inline-block;margin-top:8px}
 .detail{display:block;width:100%;border-radius:20px;margin-block:auto}
-.water{position:absolute;left:0;right:0;bottom:0;height:46%;overflow:hidden;animation:tide 9s ease-in-out infinite}
-.water .wave{position:absolute;top:0;left:0;width:200%;height:28px;fill:rgba(86,120,255,.55);animation:flow 6s linear infinite}
-.water div{position:absolute;left:0;right:0;top:27px;bottom:0;background:linear-gradient(180deg,rgba(86,120,255,.55),rgba(122,77,255,.75))}
-@keyframes flow{to{transform:translateX(-50%)}}
-@keyframes tide{50%{height:58%}}
 @supports (animation-timeline:view()){.reveal{animation:enter linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}
 @keyframes enter{from{opacity:0;transform:translateY(32px)}}
-@media (prefers-reduced-motion:reduce){.reveal,.water,.water .wave{animation:none}}
+@media (prefers-reduced-motion:reduce){.reveal,.lit{animation:none}}
 .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .stepc{display:flex;flex-direction:column;background:#f4f4f5;border-radius:28px;padding:28px}
 .stepc h3{margin:0 0 10px;font-size:23px;letter-spacing:-.02em}
@@ -61,14 +56,14 @@ footer [lang]{display:inline-block;margin-top:8px}
 .scene>div{flex:1 1 320px;min-width:0}
 .scene h3{margin:0 0 14px;font-size:clamp(34px,5.4vw,56px);line-height:1.08;letter-spacing:-.035em}
 .scene p{margin:0;font-size:clamp(18px,2vw,21px);line-height:1.5;color:#a1a1aa}
-.tank{position:relative;height:340px;border-radius:32px;overflow:hidden;background:linear-gradient(160deg,#17181d,#0e0f12);border:1px solid #262830}
-.bead{position:absolute;left:62%;bottom:46%;width:26px;height:26px;margin-bottom:-27px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#b9d2ff 45%,#7a9dff);box-shadow:0 4px 18px #5b8bffaa;animation:bead 9s ease-in-out infinite}
-@keyframes bead{50%{bottom:58%}}
+.tank{position:relative;height:200px;border-radius:32px;overflow:hidden;background:linear-gradient(160deg,#17181d,#0e0f12);border:1px solid #262830}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:40px}
 .chips span{padding:10px 16px;border-radius:999px;font-size:15px}
 .say{margin:0 0 20px;font-size:clamp(28px,4.6vw,48px);line-height:1.18;letter-spacing:-.03em;font-weight:700}
-.tank .wave{fill:#39509a}
-.tank .water div{top:26px;background:linear-gradient(180deg,#39509a,#5b3fc4)}
+.lit{position:absolute;inset:0 100% 0 -100%;width:100%;background:linear-gradient(90deg,rgba(74,120,255,.22) 40%,rgba(140,96,255,.70));transform:translateX(54%);animation:lit 9s ease-in-out infinite}
+.lit::before{content:'';position:absolute;top:0;bottom:0;left:100%;width:110px;background:linear-gradient(90deg,rgba(150,110,255,.42),rgba(150,110,255,.14) 40%,rgba(150,110,255,0))}
+.lit::after{content:'';position:absolute;top:0;bottom:0;right:-10px;width:20px;background:radial-gradient(circle at 50% calc(100% - 20px),#fff 6px,rgba(255,255,255,.35) 7px,rgba(255,255,255,0) 14px),linear-gradient(90deg,transparent 9px,#fffd 9px 11px,transparent 11px)}
+@keyframes lit{50%{transform:translateX(70%)}}
 .song{position:absolute;left:20px;top:20px;right:20px;display:flex;align-items:center;gap:14px;text-align:left;line-height:1.35}
 .song b{display:block;font-size:17px}
 .song b+span{display:block;font-size:14px;color:#a1a1aa}
