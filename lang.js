@@ -38,3 +38,25 @@
     history.replaceState(null, '', location.pathname + location.search);
   });
 })();
+
+// Po dotknięciu „Pobierz” strona pokazuje instrukcję, bo dalsze kroki są już w telefonie.
+(function () {
+  var guide = document.getElementById('instalacja');
+  if (!guide) return;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('a[href$=".apk"]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      document.getElementById('started').hidden = false;
+      setTimeout(function () { document.getElementById('krok2').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }, 400);
+    });
+  });
+  var send = document.getElementById('send'), sent = document.getElementById('sent');
+  var link = 'https://nivert.app/#instalacja';
+  if (!navigator.share && !(navigator.clipboard && navigator.clipboard.writeText)) return;
+  send.hidden = false;
+  send.addEventListener('click', function () {
+    var pl = document.documentElement.lang === 'pl';
+    if (navigator.share) navigator.share({ title: 'Nivert', text: pl ? 'Instalacja krok po kroku' : 'Installation, step by step', url: link }).catch(function () {});
+    else navigator.clipboard.writeText(link).then(function () { sent.textContent = pl ? 'Link skopiowany' : 'Link copied'; }, function () { sent.textContent = link; });
+  });
+})();

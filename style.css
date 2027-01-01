@@ -49,6 +49,32 @@ footer [lang]{display:inline-block;margin-top:8px}
 .msw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0!important;font-weight:600}
 .sw{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#1456d9}
 .sw::after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.inst{max-width:1120px;margin:0 auto;padding:0 20px;scroll-margin-top:84px;outline:none}
+#krok2{scroll-margin-top:96px}
+.getit{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 18px;border-radius:12px;background:#1456d9;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.getit:hover{color:#fff;background:#0d3f9e}
+.insth{text-align:center;margin:0 0 36px}
+.insth h2{margin:0;font-size:clamp(28px,4.4vw,46px);line-height:1.12;letter-spacing:-.03em}
+#started{align-self:flex-start;margin:0 0 14px;padding:7px 14px;border-radius:999px;font-size:14px;background:#e6f0ff;color:#0d3f9e;font-weight:600}
+#started[hidden]{display:none}
+ol.steps3{list-style:none;margin:0;padding:0}
+.mocks{display:grid;gap:10px;margin-top:auto}
+.mocks .mock{margin-top:0}
+.mhead{display:flex;align-items:center;gap:10px}
+.mhead img{border-radius:9px}
+.mtag{font-weight:600}
+.mrow.col{flex-direction:column;align-items:stretch}
+.mlink{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:12px;background:#f4f4f5;color:#1456d9;font-weight:600;font-size:13px}
+.mlink i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1456d9;color:#fff;font-style:normal;font-size:12px}
+.tap{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff8a1f;animation:tap 2.4s ease-in-out infinite}
+.mlink.tap{margin:3px}
+.late{animation-delay:1.2s}
+@keyframes tap{50%{box-shadow:0 0 0 3px #fff,0 0 0 9px #ff8a1f59}}
+@media (prefers-reduced-motion:reduce){.tap{animation:none}}
+.send{text-align:center;margin:28px 0 0}
+.send button{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:#111113;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.send button:focus-visible{outline:3px solid #1456d9;outline-offset:3px}
+#sent{display:block;margin-top:10px;font-size:14px;color:#52525b}
 .after{margin:20px auto 0;max-width:640px;text-align:center;font-size:15px;line-height:1.55;color:#52525b}
 @media (max-width:820px){.steps3{grid-template-columns:1fr}}
 .scene{display:flex;flex-wrap:wrap;align-items:center;gap:32px 56px;margin:0 0 128px}
