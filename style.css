@@ -108,3 +108,15 @@ section:focus{outline:none}
 .swipe img,.swipe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .swipe video{opacity:0}
 .swipe video.on{opacity:1}
+.learn{flex-direction:row-reverse;margin:112px 0 72px}
+.lessons{list-style:none;max-width:520px;margin:0 auto;padding:0;display:grid;gap:12px}
+.lessons li{display:flex;align-items:center;gap:clamp(8px,3vw,16px);padding:20px clamp(14px,4vw,22px);border-radius:22px;background:#f4f4f5;color:#27272a}
+.lessons .nr{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600;background:#e4e4e7;color:#52525b}
+.lessons .pair{white-space:nowrap;font-size:clamp(20px,2.4vw,24px);font-weight:600;letter-spacing:-.02em}
+.lessons s{font-weight:500;color:#71717a;text-decoration-color:#e5484d;text-decoration-thickness:2px;margin-right:6px}
+.lessons .how{margin-left:auto;text-align:right;font-size:14px;color:#52525b}
+.lessons .own{background:#1456d9;color:#fff}
+.lessons .own .nr{background:#fff;color:#1456d9}
+.lessons .own s{color:#d6e4ff;text-decoration-color:#d6e4ff}
+.lessons .own .how{color:#fff;font-weight:600}
+@media (max-width:360px){.lessons .pair{white-space:normal}.lessons s{display:block}}
