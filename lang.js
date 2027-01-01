@@ -21,6 +21,7 @@
   function go(id, smooth) {
     var el = document.getElementById(id);
     if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
     el.scrollIntoView({ behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
     el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
