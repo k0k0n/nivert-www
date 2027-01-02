@@ -19,11 +19,16 @@
     }
     tell();
     ['l-pl', 'l-en'].forEach(function (id) { document.getElementById(id).addEventListener('change', tell); });
-    var x = 0, y = 0, tx = 0, ty = 0, raf = 0, seen = false, tick = 0;
-    function frame() {
-      x += (tx - x) * 0.09; y += (ty - y) * 0.09;
-      dusk.style.setProperty('--x', x.toFixed(3)); dusk.style.setProperty('--y', y.toFixed(3));
-      raf = seen && Math.abs(tx - x) + Math.abs(ty - y) > 0.004 ? requestAnimationFrame(frame) : 0;
+    var x = 0, y = 0, tx = 0, ty = 0, raf = 0, seen = false, tick = 0, last = 0;
+    var layers = [].map.call(dusk.querySelectorAll('[data-depth]'), function (el) { return { el: el, by: +el.getAttribute('data-depth'), flies: el.className === 'fly' }; });
+    function frame(now) {
+      // Tempo zależy od czasu, a nie od liczby klatek, więc ruch jest taki sam na ekranie 60 i 120 Hz.
+      var k = 1 - Math.exp(-Math.min(50, now - (last || now - 16)) / 150); last = now;
+      x += (tx - x) * k; y += (ty - y) * k;
+      layers.forEach(function (l) {
+        l.el.style.transform = 'translate3d(' + (x * l.by).toFixed(2) + 'px,' + (l.flies ? y * 30 : Math.abs(l.by) === 10 ? y * -7 : 0).toFixed(2) + 'px,0)' + (l.flies ? ' rotate(' + (x * 2.4).toFixed(2) + 'deg)' : '');
+      });
+      if (seen && Math.abs(tx - x) + Math.abs(ty - y) > 0.002) raf = requestAnimationFrame(frame); else raf = last = 0;
     }
     function aim(nx, ny) {
       tx = Math.max(-1, Math.min(1, nx)); ty = Math.max(-1, Math.min(1, ny));
