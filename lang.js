@@ -15,6 +15,9 @@
   en.addEventListener('change', function () { show('en', true); });
 })();
 
+// Instrukcja przeniosła się na własną stronę, a stare linki dalej mają działać.
+if (!document.getElementById('instalacja') && /^#(instalacja|krok2|blokada)$/.test(location.hash)) location.replace('instalacja.html' + (location.hash === '#instalacja' ? '' : location.hash));
+
 // Menu przewija do sekcji, ale nie dopisuje jej nazwy do adresu.
 (function () {
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,6 +43,16 @@
   });
 })();
 
+// Na stronie głównej po dotknięciu „Pobierz” pojawia się droga do instrukcji. Sama nie otwiera się, bo przerwałaby pobieranie.
+(function () {
+  var next = document.getElementById('next');
+  if (!next) return;
+  document.querySelectorAll('a[href$=".apk"]').forEach(function (a) {
+    a.addEventListener('click', function () { next.hidden = false; });
+  });
+  next.querySelector('button').addEventListener('click', function () { next.hidden = true; });
+})();
+
 // Po dotknięciu „Pobierz” strona pokazuje instrukcję, bo dalsze kroki są już w telefonie.
 (function () {
   var guide = document.getElementById('instalacja');
@@ -52,7 +65,7 @@
     });
   });
   var send = document.getElementById('send'), sent = document.getElementById('sent');
-  var link = 'https://nivert.app/#instalacja';
+  var link = 'https://nivert.app/instalacja.html';
   if (!navigator.share && !(navigator.clipboard && navigator.clipboard.writeText)) return;
   send.hidden = false;
   send.addEventListener('click', function () {

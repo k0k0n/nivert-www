@@ -19,17 +19,19 @@
     return function () { asked = true; if (video.readyState) video.currentTime = 0; run(); };
   }
 
-  var swipe = document.querySelector('.swipe video');
-  if (swipe) film(swipe, function () { return 'swipe'; });
+  var plays = {};
+  document.querySelectorAll('[data-film]').forEach(function (box) {
+    plays[box.getAttribute('data-film')] = film(box.querySelector('video'), function () { return box.getAttribute('data-film'); });
+  });
 
-  var video = document.querySelector('.motion video'), seg = document.querySelector('.mseg');
-  if (!video || !seg) return;
-  var buttons = [].slice.call(seg.querySelectorAll('button')), chosen = 'accordion';
-  var play = film(video, function () { return chosen; });
+  var seg = document.querySelector('.mseg');
+  if (!seg) return;
+  var box = document.querySelector('[data-film=accordion]'), play = plays.accordion;
+  var buttons = [].slice.call(seg.querySelectorAll('button'));
   seg.hidden = false;
   buttons.forEach(function (b) {
     b.addEventListener('click', function () {
-      chosen = b.getAttribute('data-a');
+      box.setAttribute('data-film', b.getAttribute('data-a'));
       buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
       play();
     });
