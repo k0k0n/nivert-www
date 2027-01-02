@@ -18,6 +18,22 @@
 // Instrukcja przeniosła się na własną stronę, a stare linki dalej mają działać.
 if (!document.getElementById('instalacja') && /^#(instalacja|krok2|blokada)$/.test(location.hash)) location.replace('instalacja.html' + (location.hash === '#instalacja' ? '' : location.hash));
 
+// Motyw: jak w telefonie. Wybór przyciskiem zostaje w przeglądarce, a powrót do motywu telefonu go kasuje.
+(function () {
+  var root = document.documentElement, system = window.matchMedia('(prefers-color-scheme: dark)'), b = document.getElementById('theme'), bar = document.querySelector('meta[name=theme-color]');
+  function saved() { try { return localStorage.getItem('theme'); } catch (e) { return null; } }
+  function own() { return system.matches ? 'dark' : 'light'; }
+  function show(t) { root.dataset.theme = t; if (bar) bar.content = t === 'dark' ? '#000000' : '#ffffff'; }
+  if (!b) return;
+  show(saved() || own());
+  system.addEventListener('change', function () { if (!saved()) show(own()); });
+  b.addEventListener('click', function () {
+    var t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { if (t === own()) localStorage.removeItem('theme'); else localStorage.setItem('theme', t); } catch (e) {}
+    show(t);
+  });
+})();
+
 // Menu przewija do sekcji, ale nie dopisuje jej nazwy do adresu.
 (function () {
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
